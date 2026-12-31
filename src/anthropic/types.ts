@@ -28,8 +28,20 @@ export interface ToolResultBlock {
   cache_control?: CacheControl;
 }
 
-export type ContentBlock = TextBlock | ToolUseBlock;
-export type RequestContentBlock = TextBlock | ToolUseBlock | ToolResultBlock;
+// thinking blocks go back to the API exactly as they arrived.
+export interface ThinkingBlock {
+  type: "thinking";
+  thinking: string;
+  signature: string;
+}
+
+export interface RedactedThinkingBlock {
+  type: "redacted_thinking";
+  data: string;
+}
+
+export type ContentBlock = TextBlock | ToolUseBlock | ThinkingBlock | RedactedThinkingBlock;
+export type RequestContentBlock = ContentBlock | ToolResultBlock;
 
 export interface MessageParam {
   role: Role;
@@ -94,7 +106,9 @@ export type StreamEvent =
       index: number;
       delta:
         | { type: "text_delta"; text: string }
-        | { type: "input_json_delta"; partial_json: string };
+        | { type: "input_json_delta"; partial_json: string }
+        | { type: "thinking_delta"; thinking: string }
+        | { type: "signature_delta"; signature: string };
     }
   | { type: "content_block_stop"; index: number }
   | {
