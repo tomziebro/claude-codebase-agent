@@ -143,6 +143,10 @@ export async function accumulateStream(
         if (event.delta.type === "text_delta" && block?.type === "text") {
           block.text += event.delta.text;
           handlers.onText?.(event.delta.text);
+        } else if (event.delta.type === "thinking_delta" && block?.type === "thinking") {
+          block.thinking += event.delta.thinking;
+        } else if (event.delta.type === "signature_delta" && block?.type === "thinking") {
+          block.signature = event.delta.signature;
         } else if (event.delta.type === "input_json_delta") {
           partialJson.set(event.index, (partialJson.get(event.index) ?? "") + event.delta.partial_json);
         }
@@ -179,9 +183,7 @@ export async function accumulateStream(
 }
 
 function cloneBlock(block: ContentBlock): ContentBlock {
-  return block.type === "text"
-    ? { type: "text", text: block.text }
-    : { type: "tool_use", id: block.id, name: block.name, input: { ...block.input } };
+  return block.type === "tool_use" ? { ...block, input: { ...block.input } } : { ...block };
 }
 
 function requireMessage(message: Message | undefined): Message {

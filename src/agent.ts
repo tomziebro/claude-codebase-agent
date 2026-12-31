@@ -153,7 +153,7 @@ export function withHistoryCacheBreakpoint(history: MessageParam[]): MessagePara
   const blocks =
     typeof last.content === "string" ? [{ type: "text" as const, text: last.content }] : [...last.content];
   const tail = blocks[blocks.length - 1];
-  if (tail && tail.type !== "tool_use") {
+  if (tail && (tail.type === "text" || tail.type === "tool_result")) {
     blocks[blocks.length - 1] = { ...tail, cache_control: { type: "ephemeral" } };
   }
   return [...history.slice(0, -1), { role: last.role, content: blocks }];

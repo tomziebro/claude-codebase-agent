@@ -55,6 +55,19 @@ describe("accumulateStream", () => {
     assert.deepEqual(message.usage, { input_tokens: 42, output_tokens: 25, cache_read_input_tokens: 30 });
   });
 
+  it("keeps thinking blocks intact", async () => {
+    const message = await accumulateStream(
+      from([
+        start,
+        { type: "content_block_start", index: 0, content_block: { type: "thinking", thinking: "", signature: "" } },
+        { type: "content_block_delta", index: 0, delta: { type: "signature_delta", signature: "sig" } },
+        { type: "content_block_stop", index: 0 },
+      ]),
+    );
+
+    assert.deepEqual(message.content, [{ type: "thinking", thinking: "", signature: "sig" }]);
+  });
+
   it("treats a tool call with no input deltas as an empty object", async () => {
     const message = await accumulateStream(
       from([
